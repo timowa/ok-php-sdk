@@ -222,6 +222,7 @@ final class RestClientTest extends TestCase
         self::assertSame('photosV2.getUploadUrl', $parameters['method']);
         self::assertSame('2', $parameters['count']);
         self::assertSame('album-1', $parameters['aid']);
+        self::assertArrayNotHasKey('gid', $parameters);
         self::assertSame('access+token', $parameters['access_token']);
         $factory = new HttpFactory();
         $tokens = $client->uploadPhotos($upload, [$factory->createStream("first\0image"), $factory->createStream('second')]);
@@ -233,6 +234,31 @@ final class RestClientTest extends TestCase
         self::assertCount(3, $this->history);
         self::assertSame('mediatopic.post', $this->requestParameters(2)['method']);
         self::assertSame(['media' => $media], json_decode($this->requestParameters(2)['attachment'], true, flags: JSON_THROW_ON_ERROR));
+    }
+
+    public function testPreparesAndUploadsGroupPhoto(): void
+    {
+        $url = 'https://iugp.okcdn.ru/uploadImage?sig=signed%2Bvalue';
+        $client = $this->client([
+            new Response(body: '{"upload_url":"' . $url . '","photo_ids":["first"]}'),
+            new Response(body: '{"photos":{"first":{"token":"group-photo-token"}}}'),
+        ]);
+
+        $upload = $client->getPhotoUploadUrl(groupId: '12345');
+        $parameters = $this->requestParameters();
+        self::assertSame('photosV2.getUploadUrl', $parameters['method']);
+        self::assertSame('12345', $parameters['gid']);
+        self::assertSame(
+            md5('application_key=demo-keycount=1format=jsongid=12345method=photosV2.getUploadUrl'
+                . md5('access+tokenapp-secret')),
+            $parameters['sig'],
+        );
+
+        $tokens = $client->uploadPhotos($upload, [(new HttpFactory())->createStream('image')]);
+        self::assertSame(['group-photo-token'], $tokens);
+        self::assertCount(2, $this->history);
+        self::assertSame('POST', $this->history[1]['request']->getMethod());
+        self::assertSame($url, (string) $this->history[1]['request']->getUri());
     }
 
     public static function invalidUploadPreparations(): iterable
@@ -249,6 +275,10 @@ final class RestClientTest extends TestCase
         yield 'upload host over HTTP' => [
             ['upload_url' => 'http://iuup.okcdn.ru/uploadImage'],
             'upload_url requires HTTPS (scheme=http, host=iuup.okcdn.ru, port=default).',
+        ];
+        yield 'group upload host subdomain' => [
+            ['upload_url' => 'https://sub.iugp.okcdn.ru/uploadImage'],
+            'upload_url uses a disallowed host (scheme=https, host=sub.iugp.okcdn.ru, port=default).',
         ];
         yield 'wrong field type' => [
             ['upload_url' => $url, 'photo_ids' => (object) ['id' => 'private-id']],
