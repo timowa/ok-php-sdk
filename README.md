@@ -13,11 +13,10 @@ php examples/current-user.php
 
 ## Подключение в другом проекте
 
-До публикации подключите рабочую копию через репозиторий Composer типа `path`. Если в проекте-потребителе ещё нет `composer.json`, выполните `composer init`. Затем укажите путь к SDK.
+Установите SDK и Guzzle, который используется в примере ниже.
 
 ```bash
-composer config repositories.ok-php-sdk path /path/to/ok-php-sdk
-composer require 'timowae/ok-php-sdk:@dev' 'guzzlehttp/guzzle:^7.9'
+composer require 'timowae/ok-php-sdk:^1.0' 'guzzlehttp/guzzle:^7.9'
 ```
 
 ```php

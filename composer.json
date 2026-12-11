@@ -2,6 +2,7 @@
     "name": "timowae/ok-php-sdk",
     "description": "PHP SDK for the Odnoklassniki API",
     "type": "library",
+    "license": "MIT",
     "require": {
         "php": "^8.3",
         "psr/http-client": "^1.0",
