@@ -1,0 +1,25 @@
+{
+    "name": "timowae/ok-php-sdk",
+    "description": "PHP SDK for the Odnoklassniki API",
+    "type": "library",
+    "require": {
+        "php": "^8.3",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/http-message": "^1.1 || ^2.0"
+    },
+    "require-dev": {
+        "guzzlehttp/guzzle": "^7.9",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^12.0 || ^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Timowae\\OkSdk\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --no-progress"
+    }
+}
